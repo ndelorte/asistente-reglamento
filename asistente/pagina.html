@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntale al reglamento</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --fondo: light-dark(#f6f4ef, #171a18);
+    --hoja: light-dark(#fffefb, #202421);
+    --texto: light-dark(#1f2622, #e9ece7);
+    --suave: light-dark(#5b645e, #a3ada6);
+    --linea: light-dark(#d9d6cc, #38403b);
+    --polvo: light-dark(#a8431f, #e98a63);
+    --boton-texto: light-dark(#ffffff, #1c1310);
+    --marca: light-dark(#ffe39a, #6a5212);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font: 600 2.1rem/1.15 Georgia, serif; margin: 0 0 .5rem; text-wrap: balance; }
+  .bajada { color: var(--suave); margin: 0 0 1.75rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; }
+  label { flex-basis: 100%; font-weight: 600; }
+  input { flex: 1 1 16rem; min-width: 0; font: inherit; color: inherit; background: var(--hoja);
+    border: 1px solid var(--suave); border-radius: 6px; padding: .65rem .8rem; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; min-height: 2.75rem; }
+  form button { border: 0; background: var(--polvo); color: var(--boton-texto); font-weight: 600; padding: 0 1.25rem; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--polvo); outline-offset: 2px; }
+  .ejemplos { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .ejemplos button { background: none; color: var(--suave); border: 1px solid var(--linea); padding: .3rem .75rem;
+    font-size: .92rem; text-align: left; }
+  #salida { margin-top: 2.25rem; }
+  .estado { font-weight: 600; color: var(--polvo); margin: 0 0 .35rem; }
+  .respuesta { white-space: pre-line; font-size: 1.12rem; margin: 0 0 1.75rem; overflow-wrap: anywhere; }
+  h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  .cita { background: var(--hoja); border: 1px solid var(--linea); border-radius: 6px; padding: .9rem 1rem; margin: 0 0 .75rem; }
+  .cita h3 { font-size: .92rem; margin: 0 0 .3rem; }
+  .cita p { white-space: pre-line; margin: 0; font-size: .95rem; overflow-wrap: anywhere; }
+  mark { background: var(--marca); color: inherit; }
+  footer { border-top: 1px solid var(--linea); margin-top: 3rem; padding-top: 1rem; color: var(--suave); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Preguntale al reglamento</h1>
+  <p class="bajada">Liga de Verano 26/27 de Parque Tenis Club. Cada respuesta muestra el artículo del que sale.</p>
+  <form>
+    <label for="pregunta">Tu pregunta</label>
+    <input id="pregunta" maxlength="500" autocomplete="off" required>
+    <button>Preguntar</button>
+  </form>
+  <div class="ejemplos">
+    <button type="button">¿Qué pasa si nos falta una pareja?</button>
+    <button type="button">¿Cuándo juega Volea?</button>
+    <button type="button">¿Cuántos minutos de tolerancia hay?</button>
+  </div>
+  <section id="salida" aria-live="polite"></section>
+  <footer>El fixture y los equipos son ficticios. La respuesta la redacta una IA y puede equivocarse:
+    ante la duda, vale el texto del reglamento o lo que diga la organización.</footer>
+</main>
+<script>
+const formulario = document.querySelector("form");
+const campo = document.querySelector("#pregunta");
+const boton = formulario.querySelector("button");
+const salida = document.querySelector("#salida");
+
+// Todo entra como texto, nunca como HTML: la respuesta del modelo no puede inyectar código.
+function crear(etiqueta, texto, clase) {
+  const nodo = document.createElement(etiqueta);
+  nodo.textContent = texto;
+  if (clase) nodo.className = clase;
+  return nodo;
+}
+
+function nombreSeccion(id) {
+  if (id === "TABLA") return "Tabla de posiciones";
+  if (id.startsWith("F")) return "Fixture, partido " + id.slice(1);
+  return "Artículo " + id.replace(".", ", inciso ");
+}
+
+// Agrupa las citas por sección y resalta las frases que están escritas tal cual.
+function mostrarCitas(citas) {
+  const porSeccion = new Map();
+  for (const c of citas) {
+    if (!porSeccion.has(c.seccion)) porSeccion.set(c.seccion, { ...c, frases: [] });
+    porSeccion.get(c.seccion).frases.push(c.frase);
+  }
+  for (const c of porSeccion.values()) {
+    const caja = crear("article", "", "cita");
+    const parrafo = crear("p", "");
+    const tramos = c.frases
+      .map((f) => [c.texto.indexOf(f), f.length])
+      .filter(([desde]) => desde >= 0)
+      .sort((a, b) => a[0] - b[0]);
+    let hasta = 0;
+    for (const [desde, largo] of tramos) {
+      if (desde < hasta) continue;
+      parrafo.append(c.texto.slice(hasta, desde), crear("mark", c.texto.slice(desde, desde + largo)));
+      hasta = desde + largo;
+    }
+    parrafo.append(c.texto.slice(hasta));
+    caja.append(crear("h3", nombreSeccion(c.seccion)), parrafo);
+    salida.append(caja);
+  }
+}
+
+function mostrar(r) {
+  if (r.estado === "bloqueada") {
+    salida.replaceChildren(
+      crear("p", "No pude comprobar la cita", "estado"),
+      crear("p", "La respuesta citaba algo que no está en las fuentes, así que no la muestro. Probá preguntarlo de otra forma.", "respuesta"));
+    return;
+  }
+  salida.replaceChildren();
+  if (r.estado === "no_figura") salida.append(crear("p", "No figura en las fuentes", "estado"));
+  salida.append(crear("p", r.respuesta, "respuesta"));
+  if (r.citas.length) {
+    salida.append(crear("h2", r.estado === "no_figura" ? "Lo más cercano" : "De dónde sale"));
+    mostrarCitas(r.citas);
+  }
+}
+
+async function preguntar() {
+  boton.disabled = true;
+  salida.replaceChildren(crear("p", "Buscando en el reglamento…", "bajada"));
+  try {
+    const pedido = await fetch("/preguntar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pregunta: campo.value }),
+    });
+    const r = await pedido.json();
+    if (pedido.ok) mostrar(r);
+    else salida.replaceChildren(crear("p", r.error, "respuesta"));
+  } catch {
+    salida.replaceChildren(crear("p", "El asistente no responde. Fijate que siga corriendo en la terminal.", "respuesta"));
+  } finally {
+    boton.disabled = false;
+  }
+}
+
+formulario.addEventListener("submit", (e) => { e.preventDefault(); preguntar(); });
+document.querySelectorAll(".ejemplos button").forEach((b) =>
+  b.addEventListener("click", () => { if (!boton.disabled) { campo.value = b.textContent; preguntar(); } }));
+</script>
+</body>
+</html>
