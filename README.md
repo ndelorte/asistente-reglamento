@@ -6,7 +6,7 @@ Asistente de IA que contesta preguntas sobre el reglamento y el fixture de una l
 
 ## Qué problema resuelve
 
-Soy uno de los dueños de Parque Tenis Club, en Quilmes, y organizo su liga por equipos. El reglamento está publicado, pero las dudas llegan igual: qué pasa si falta una pareja, hasta cuándo se puede sumar un jugador, cuánto se paga.
+Soy dueño de Parque Tenis Club, en Quilmes, y coorganizo su liga por equipos. El reglamento está publicado, pero sacarse una duda puntual obliga a buscarla en once artículos: qué pasa si falta una pareja, hasta cuándo se puede sumar un jugador, cuánto se paga.
 
 Un asistente de IA puede contestarlas, con un riesgo: que invente una regla con total seguridad. Por eso este proyecto se concentra en dos cosas: que cada respuesta se pueda comprobar y medir cuánto se equivoca.
 
