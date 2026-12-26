@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from statistics import median
+
+from asistente.respuestas import FRAGMENTOS, elegir_fragmentos
 
 from .correccion import corregir, resumir
 from .correr import CON_IA, RESULTADOS, cargar_preguntas, leer, por_palabras
@@ -40,17 +43,18 @@ def fraccion(parte: int, total: int) -> str:
 def tabla(filas: dict[str, list[dict]]) -> str:
     lineas = [
         "| Variante | Aciertos | Cita correcta | Inventó | Se abstuvo de más | Dato incorrecto | Bloqueada "
-        "| Citas que existen | Tokens de entrada |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Citas que existen | Tokens de entrada | Segundos (mediana) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for variante, grupo in filas.items():
         r = resumir(grupo)
         tokens = [f["salida"].get("tokens_entrada", 0) for f in grupo]
+        segundos = f"{median(f['salida'].get('segundos', 0) for f in grupo):.1f}".replace(".", ",")
         lineas.append(
             f"| {NOMBRES[variante]} | {fraccion(r['aciertos'], r['respuestas'])} "
             f"| {fraccion(r['cita_correcta'], r['cita_esperada'])} | {r['inventó']}/{r['sin_respuesta']} "
             f"| {r['se abstuvo']} | {r['incorrecta']} | {r['bloqueada']} "
-            f"| {r['citas_existentes']}/{r['citas_total']} | {round(sum(tokens) / len(tokens))} |"
+            f"| {r['citas_existentes']}/{r['citas_total']} | {round(sum(tokens) / len(tokens))} | {segundos} |"
         )
     return "\n".join(lineas)
 
@@ -67,6 +71,16 @@ def tabla_por_tipo(filas: dict[str, list[dict]]) -> str:
     return "\n".join(lineas)
 
 
+def fragmentos_completos(grupo: str) -> str:
+    """En cuántas preguntas la búsqueda trae todas las secciones que hacen falta para contestar."""
+    preguntas = [p for p in cargar_preguntas(grupo) if p.get("citas")]
+    completas = 0
+    for p in preguntas:
+        traidas = {s.id for s in elegir_fragmentos(p["pregunta"])}
+        completas += all(traidas & set(alternativas) for alternativas in p["citas"])
+    return f"Con {FRAGMENTOS} fragmentos, la búsqueda trae todo lo necesario en {completas}/{len(preguntas)} preguntas."
+
+
 def main() -> None:
     opciones = argparse.ArgumentParser(description=__doc__)
     opciones.add_argument("grupo", nargs="?", choices=["ajuste", "medicion"], default="medicion")
@@ -74,7 +88,8 @@ def main() -> None:
     opciones.add_argument("--fallas", action="store_true")
     args = opciones.parse_args()
     filas = filas_corregidas(args.grupo, args.nombre or args.grupo)
-    print(tabla(filas), "\n\nAciertos por tipo de pregunta:\n", tabla_por_tipo(filas), sep="\n")
+    print(tabla(filas), "\n\nAciertos por tipo de pregunta:\n", tabla_por_tipo(filas), "",
+          fragmentos_completos(args.grupo), sep="\n")
     if args.fallas:
         for variante, grupo in filas.items():
             for f in grupo:
