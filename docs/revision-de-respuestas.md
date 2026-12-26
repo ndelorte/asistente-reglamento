@@ -23,6 +23,6 @@ La búsqueda por palabras no se incluyó en la lectura; sus números no cambiaro
 
 - **Instrucción mínima, m37 (2 respuestas).** Explican bien que no hay singles, pero declaran «no figura». El corrector las cuenta como abstención y la lectura las dio por buenas.
 - **Fragmentos, m35 (3 respuestas).** A «¿Cuándo juega Volea?» contestan solo el próximo partido y no el siguiente. El corrector espera los dos.
-- **Fragmentos, 7 respuestas que el corrector da por buenas y tienen un problema.** En m22, una explicación del desempate que se contradice con la tabla. En m26 (3), dicen que las fuentes no hablan del pago de la fecha, pero sí lo hacen. En m36, falta el criterio del nivel B. En m40 (2), dicen que no figuran dos partidos que sí figuran.
+- **Fragmentos, 7 respuestas que el corrector da por buenas y tienen un problema.** En m22, una explicación del desempate que se contradice con la tabla. En m26 (3), dicen que las fuentes no hablan del pago de la fecha, pero sí lo hacen. En m36 (1), dice que las fuentes no definen en qué nivel anotarse, y lo define el inciso 5.d; las otras dos repeticiones tampoco lo mencionan, pero no lo niegan y se dieron por buenas. En m40 (2), dicen que no figuran dos partidos que sí figuran.
 
 No se agregaron patrones para esos casos: escribirlos mirando los errores sería ajustar el corrector a estas respuestas.

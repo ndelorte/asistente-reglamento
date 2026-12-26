@@ -25,7 +25,7 @@ Un asistente de IA puede contestarlas, con un riesgo: que invente una regla con 
 
 **Qué se puede concluir:**
 
-- **Acá no hace falta RAG.** El reglamento y el fixture entran enteros en unos 9.000 tokens. Buscar fragmentos falló en 6 de las 40 preguntas, siempre en las tres repeticiones, y el texto entero no falló en ninguna. La causa principal es la búsqueda: con 6 fragmentos trae todo lo necesario en 27 de 32 preguntas. «¿En qué superficie se juega?», por ejemplo, no comparte palabras con «polvo de ladrillo».
+- **Acá no hace falta RAG.** El reglamento y el fixture entran enteros en unos 9.000 tokens. Con las mismas reglas, buscar fragmentos falló en 6 de las 40 preguntas, siempre en las tres repeticiones, y el texto entero no falló en ninguna. En las 6 faltaba algún inciso o partido que la búsqueda no trajo. «¿En qué superficie se juega?», por ejemplo, no comparte palabras con «polvo de ladrillo».
 - **Las reglas detalladas aportan poco.** La diferencia con la instrucción mínima sale de 2 preguntas de 40. En una de ellas, sin reglas, Claude contestó de memoria una regla general del tenis. No alcanza para afirmar que siempre sea mejor.
 - **La comprobación de citas no llegó a actuar.** Las 767 citas que dio Claude en la medición existían. Queda como control para cuando falle, y los tests prueban que bloquea.
 
@@ -33,7 +33,7 @@ Un asistente de IA puede contestarlas, con un riesgo: que invente una regla con 
 
 - **Un 100 % en 40 preguntas no es un 100 % en general.** Las repeticiones casi no cambian, así que la muestra real son 40 preguntas y no 120. Con otras, va a haber errores.
 - **Las preguntas las escribió Claude** y yo validé las dudosas. No son consultas reales de jugadores.
-- **El corrector busca datos con expresiones regulares.** Después de medir corregí dos patrones que marcaban mal respuestas correctas. Con los originales, los aciertos eran 98 (RAG), 115 (mínima) y 117 (completa). El detalle, junto con una lectura aparte de las 360 respuestas hecha por otra sesión de Claude, está en [la revisión](docs/revision-de-respuestas.md).
+- **El corrector busca datos con expresiones regulares.** Después de medir corregí dos patrones que marcaban mal respuestas correctas. Con los originales, los aciertos eran 98 (RAG), 115 (mínima) y 117 (completa), y RAG citaba la sección esperada en 78 de 96. El detalle, junto con una lectura aparte de las 360 respuestas hecha por otra sesión de Claude, está en [la revisión](docs/revision-de-respuestas.md).
 - **El RAG es básico:** BM25 con 6 fragmentos y sin ajustar. Uno mejor achicaría la diferencia.
 - **Es un solo modelo y un solo reglamento.**
 
@@ -127,13 +127,13 @@ tests/         todo lo que no depende del modelo
 - **Claude Code en lugar de una API paga.** El programa ejecuta `claude -p` con mi suscripción. La llamada va aislada: sin herramientas, memoria ni archivos de configuración, para que el modelo vea solo las fuentes. A cambio, no puede ser un servicio público: cada persona lo corre con su propia cuenta.
 - **La página escucha solo en la propia computadora** y rechaza pedidos de otros sitios. Sin eso, cualquier web abierta en el navegador podría gastar el uso de Claude.
 - **Las cuentas las hace el código.** La tabla de posiciones se calcula y se le pasa hecha al modelo.
-- **Preguntas de ajuste y de medición separadas.** Con 20 elegí las instrucciones y el umbral de la búsqueda. Las otras 40 quedaron en un commit antes de la primera corrida de medición.
+- **Preguntas de ajuste y de medición separadas.** Con 20 elegí las instrucciones y el umbral de la búsqueda, en dos corridas que también están guardadas (`ajuste-1` es la primera). Las otras 40 quedaron en un commit antes de la primera corrida de medición.
 - **Corrector sin IA.** Cada pregunta tiene los datos que la respuesta debe incluir. Es más rígido que usar otro modelo como juez, pero da siempre lo mismo, no cuesta y se puede leer.
 - **Sin dependencias.** El servidor, la búsqueda y la llamada usan la biblioteca estándar de Python. Solo los tests necesitan pytest.
 
 ## Datos
 
-- **Reglamento:** es el texto público de la Liga de Verano 26/27 de Parque Tenis Club. Está copiado tal cual, salvo que se quitaron la portada, el índice y los nombres de los organizadores, y la tabla de puntos pasó a texto.
+- **Reglamento:** es el texto público de la Liga de Verano 26/27 de Parque Tenis Club. Está copiado tal cual, salvo que se quitaron la portada, el índice, los títulos de capítulo y los nombres de los organizadores, y la tabla de puntos pasó a texto.
 - **Fixture:** ficticio. Los equipos, los partidos y los resultados son inventados, sin nombres de jugadores.
 
 El asistente es una demostración y no una fuente oficial: ante una duda, vale el reglamento publicado y lo que diga la organización.
