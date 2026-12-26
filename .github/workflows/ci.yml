@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # las imágenes más nuevas ya no traen Python 3.9
     timeout-minutes: 5
     strategy:
       matrix:
