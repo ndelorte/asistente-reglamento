@@ -34,6 +34,12 @@ def pedir(monkeypatch):
     http.server_close()
 
 
+def test_escucha_solo_en_esta_computadora():
+    http = servidor.crear_servidor(0)
+    http.server_close()
+    assert http.server_address[0] == "127.0.0.1"
+
+
 def test_sirve_la_pagina(pedir):
     codigo, html = pedir("GET", "/")
     assert codigo == 200 and "Preguntale al reglamento" in html

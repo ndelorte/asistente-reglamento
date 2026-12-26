@@ -47,7 +47,7 @@
 <body>
 <main>
   <h1>Preguntale al reglamento</h1>
-  <p class="bajada">Liga de Verano 26/27 de Parque Tenis Club. Cada respuesta muestra el artículo del que sale.</p>
+  <p class="bajada">Liga de Verano 26/27 de Parque Tenis Club. Las respuestas muestran el artículo del que salen.</p>
   <form>
     <label for="pregunta">Tu pregunta</label>
     <input id="pregunta" maxlength="500" autocomplete="off" required>
@@ -111,8 +111,8 @@ function mostrarCitas(citas) {
 function mostrar(r) {
   if (r.estado === "bloqueada") {
     salida.replaceChildren(
-      crear("p", "No pude comprobar la cita", "estado"),
-      crear("p", "La respuesta citaba algo que no está en las fuentes, así que no la muestro. Probá preguntarlo de otra forma.", "respuesta"));
+      crear("p", "Respuesta sin respaldo", "estado"),
+      crear("p", "No pude comprobar en qué se basa la respuesta, así que no la muestro. Probá preguntarlo de otra forma.", "respuesta"));
     return;
   }
   salida.replaceChildren();

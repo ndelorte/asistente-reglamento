@@ -52,7 +52,10 @@ def elegir_fragmentos(pregunta: str) -> list[Seccion]:
 
 
 def controlar(salida: dict) -> dict:
-    """Marca cada cita como válida o no. Sin respaldo comprobado, la respuesta queda bloqueada."""
+    """Marca cada cita como válida o no, y bloquea la respuesta que cite algo falso o conteste sin citar.
+
+    Un "no figura" puede ir sin citas: no siempre hay algo que citar.
+    """
     citas = [{**c, "problema": comprobar(c, POR_ID)} for c in salida["citas"]]
     todas_validas = all(c["problema"] is None for c in citas)
     alcanza = todas_validas and (bool(citas) or salida["estado"] == "no_figura")

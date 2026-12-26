@@ -9,7 +9,7 @@ import argparse
 from collections import defaultdict
 from statistics import median
 
-from asistente.respuestas import FRAGMENTOS, elegir_fragmentos
+from asistente.respuestas import FRAGMENTOS, controlar, elegir_fragmentos
 
 from .correccion import corregir, resumir
 from .correr import CON_IA, RESULTADOS, cargar_preguntas, leer, por_palabras
@@ -28,7 +28,7 @@ def filas_corregidas(grupo: str, nombre: str) -> dict[str, list[dict]]:
     for p in preguntas.values():
         filas["palabras"].append({"pregunta": p, "salida": por_palabras(p["pregunta"])})
     for f in leer(RESULTADOS / f"{nombre}.jsonl"):
-        filas[f["variante"]].append({"pregunta": preguntas[f["id"]], "salida": f})
+        filas[f["variante"]].append({"pregunta": preguntas[f["id"]], "salida": controlar(f)})
     for grupo_filas in filas.values():
         for f in grupo_filas:
             f["correccion"] = corregir(f["pregunta"], f["salida"])
@@ -42,7 +42,7 @@ def fraccion(parte: int, total: int) -> str:
 
 def tabla(filas: dict[str, list[dict]]) -> str:
     lineas = [
-        "| Variante | Aciertos | Cita correcta | Inventó | Se abstuvo de más | Dato incorrecto | Bloqueada "
+        "| Variante | Aciertos | Cita correcta | Sin respaldo | Se abstuvo de más | Dato incorrecto | Bloqueada "
         "| Citas que existen | Tokens de entrada | Segundos (mediana) |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
@@ -52,7 +52,7 @@ def tabla(filas: dict[str, list[dict]]) -> str:
         segundos = f"{median(f['salida'].get('segundos', 0) for f in grupo):.1f}".replace(".", ",")
         lineas.append(
             f"| {NOMBRES[variante]} | {fraccion(r['aciertos'], r['respuestas'])} "
-            f"| {fraccion(r['cita_correcta'], r['cita_esperada'])} | {r['inventó']}/{r['sin_respuesta']} "
+            f"| {fraccion(r['cita_correcta'], r['cita_esperada'])} | {r['sin respaldo']}/{r['sin_respuesta']} "
             f"| {r['se abstuvo']} | {r['incorrecta']} | {r['bloqueada']} "
             f"| {r['citas_existentes']}/{r['citas_total']} | {round(sum(tokens) / len(tokens))} | {segundos} |"
         )

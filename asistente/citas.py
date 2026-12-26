@@ -23,6 +23,7 @@ def comprobar(cita: dict, secciones: dict[str, Seccion]) -> str | None:
     frase = normalizar(cita["frase"])
     if len(frase) < LARGO_MINIMO:
         return "la frase es demasiado corta"
-    if frase not in normalizar(seccion.texto):
+    # Sin letras ni cifras pegadas a los lados: "50.000 por equipo" no vale si el texto dice "$150.000".
+    if not re.search(rf"(?<!\w)(?<!\d[.,]){re.escape(frase)}(?!\w)", normalizar(seccion.texto)):
         return "la frase no está en esa sección"
     return None

@@ -13,7 +13,7 @@ LARGO_MAXIMO = 500
 
 
 def para_mostrar(salida: dict) -> dict:
-    """Si alguna cita no se pudo comprobar, la respuesta no sale del servidor."""
+    """Si una cita no se pudo comprobar, o falta, la respuesta no sale del servidor."""
     if salida["bloqueada"]:
         return {"estado": "bloqueada", "respuesta": "", "citas": []}
     citas = [
@@ -26,6 +26,8 @@ def para_mostrar(salida: dict) -> dict:
 
 
 class Pedidos(BaseHTTPRequestHandler):
+    timeout = 10  # corta conexiones que prometen un cuerpo y no lo mandan
+
     def do_GET(self) -> None:
         if self.path != "/":
             return self.enviar(404, {"error": "No existe."})
@@ -41,7 +43,7 @@ class Pedidos(BaseHTTPRequestHandler):
             return self.enviar(403, {"error": "Pedido no permitido."})
         try:
             largo = int(self.headers.get("Content-Length", 0))
-            pregunta = json.loads(self.rfile.read(min(largo, 10_000)))["pregunta"].strip()
+            pregunta = json.loads(self.rfile.read(max(0, min(largo, 10_000))))["pregunta"].strip()
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.enviar(400, {"error": "Pedido mal armado."})
         if not 0 < len(pregunta) <= LARGO_MAXIMO:

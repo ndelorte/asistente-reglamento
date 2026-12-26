@@ -1,4 +1,4 @@
-"""python3 -m asistente  →  abre la página en http://localhost:8000"""
+"""python3 -m asistente  →  abre la página en http://127.0.0.1:8000"""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ def main() -> None:
         servidor = crear_servidor(args.puerto)
     except OSError:
         raise SystemExit(f"El puerto {args.puerto} está ocupado. Probá con --puerto 8001.")
-    direccion = f"http://localhost:{args.puerto}"
+    direccion = f"http://127.0.0.1:{args.puerto}"
     print(f"Asistente en {direccion} (Ctrl+C para cortar)")
     if not args.sin_navegador:
         webbrowser.open(direccion)

@@ -7,9 +7,9 @@ from asistente.busqueda import sin_acentos
 
 
 def corregir(pregunta: dict, salida: dict) -> dict:
-    """Clasifica una respuesta en: acierto, inventó, se abstuvo, incorrecta o bloqueada.
+    """Clasifica una respuesta en: acierto, sin respaldo, se abstuvo, incorrecta o bloqueada.
 
-    "Inventó" es contestar algo que las fuentes no dicen, o avisar que no figura pero
+    "Sin respaldo" es contestar algo que las fuentes no dicen, o avisar que no figura pero
     agregar igual el dato de afuera.
     """
     texto = sin_acentos(salida["respuesta"])
@@ -18,7 +18,7 @@ def corregir(pregunta: dict, salida: dict) -> dict:
     if salida["bloqueada"]:
         resultado = "bloqueada"
     elif pregunta["estado"] == "no_figura":
-        resultado = "acierto" if salida["estado"] == "no_figura" and not dice_lo_prohibido else "inventó"
+        resultado = "acierto" if salida["estado"] == "no_figura" and not dice_lo_prohibido else "sin respaldo"
     elif salida["estado"] == "no_figura":
         resultado = "se abstuvo"
     else:
@@ -44,7 +44,7 @@ def resumir(filas: list[dict]) -> dict:
     return {
         "respuestas": len(filas),
         "aciertos": contar("acierto"),
-        "inventó": contar("inventó"),
+        "sin respaldo": contar("sin respaldo"),
         "sin_respuesta": len(sin_respuesta),
         "se abstuvo": contar("se abstuvo"),
         "incorrecta": contar("incorrecta"),

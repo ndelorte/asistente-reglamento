@@ -22,8 +22,8 @@ def salida(estado, respuesta="", citas=(), bloqueada=False):
     (CON_DATO, salida("no_figura", "No dice"), "se abstuvo"),
     (CON_DATO, salida("responde", "Sale $150.000", bloqueada=True), "bloqueada"),
     (SIN_DATO, salida("no_figura", "No lo dice"), "acierto"),
-    (SIN_DATO, salida("responde", "Son 10"), "inventó"),
-    (SIN_DATO, salida("no_figura", "No lo dice, pero suelen ser 10 minutos"), "inventó"),
+    (SIN_DATO, salida("responde", "Son 10"), "sin respaldo"),
+    (SIN_DATO, salida("no_figura", "No lo dice, pero suelen ser 10 minutos"), "sin respaldo"),
 ])
 def test_clasifica_cada_caso(pregunta, respuesta, esperado):
     assert corregir(pregunta, respuesta)["resultado"] == esperado
@@ -36,10 +36,18 @@ def test_la_cita_correcta_admite_alternativas_y_descarta_las_falsas():
     assert corregir(SIN_DATO, salida("no_figura"))["cita_correcta"] is None
 
 
+def test_hacen_falta_todos_los_datos_y_todas_las_citas():
+    pregunta = {"estado": "responde", "debe": ["150", "108"], "citas": [["4.b"], ["4.c"]]}
+    a_medias = corregir(pregunta, salida("responde", "Son 150", [("4.b", None)]))
+    completa = corregir(pregunta, salida("responde", "Son 150 y 108", [("4.b", None), ("4.c", None)]))
+    assert (a_medias["resultado"], a_medias["cita_correcta"]) == ("incorrecta", False)
+    assert (completa["resultado"], completa["cita_correcta"]) == ("acierto", True)
+
+
 def test_el_resumen_suma_bien():
     casos = [(CON_DATO, salida("responde", "150.000", [("4.b", None)])), (SIN_DATO, salida("responde", "Sí"))]
     r = resumir([{"pregunta": p, "correccion": corregir(p, s)} for p, s in casos])
-    assert (r["aciertos"], r["respuestas"], r["inventó"], r["sin_respuesta"], r["cita_correcta"]) == (1, 2, 1, 1, 1)
+    assert (r["aciertos"], r["respuestas"], r["sin respaldo"], r["sin_respuesta"], r["cita_correcta"]) == (1, 2, 1, 1, 1)
 
 
 def test_las_preguntas_estan_bien_armadas():

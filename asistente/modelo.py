@@ -64,6 +64,8 @@ def leer_salida(salida: str) -> dict:
         datos = json.loads(salida)
     except json.JSONDecodeError as error:
         raise ErrorModelo("Claude Code no devolvió un JSON.") from error
+    if not isinstance(datos, dict):
+        raise ErrorModelo("Claude Code devolvió un JSON inesperado.")
     if datos.get("is_error") or not isinstance(datos.get("structured_output"), dict):
         raise ErrorModelo(str(datos.get("result") or datos.get("subtype") or "respuesta vacía"))
     uso = next(iter(datos.get("modelUsage", {}).items()), ("desconocido", {}))

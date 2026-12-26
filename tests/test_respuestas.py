@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -47,6 +49,26 @@ def test_saca_las_claves_que_cobrarian_aparte():
     assert limpio == {"PATH": "/bin", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 
 
+def test_la_llamada_va_aislada_y_sin_claves(monkeypatch):
+    visto = {}
+
+    def falso(comando, **opciones):
+        archivo = Path(comando[comando.index("--system-prompt-file") + 1])
+        visto.update(opciones, comando=comando, instrucciones=archivo.read_text(encoding="utf-8"))
+        return SimpleNamespace(stdout=json.dumps({"structured_output": salida()}), stderr="")
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setattr(modelo.subprocess, "run", falso)
+    modelo.preguntar("reglas", "¿Cuánto sale?")
+
+    assert "ANTHROPIC_API_KEY" not in visto["env"]
+    assert (visto["input"], visto["instrucciones"]) == ("¿Cuánto sale?", "reglas")
+    assert not Path(visto["cwd"]).exists()  # carpeta temporal: Claude Code no arranca dentro de un proyecto
+    comando = visto["comando"]
+    assert {"--safe-mode", "--restricted", "--strict-mcp-config"} <= set(comando)
+    assert comando[comando.index("--tools") + 1] == ""
+
+
 def test_lee_la_salida_de_claude_code():
     cruda = {"is_error": False, "structured_output": salida(citas=[BUENA]), "duration_ms": 2040,
              "modelUsage": {"claude-x": {"inputTokens": 2, "cacheReadInputTokens": 90, "outputTokens": 7}}}
@@ -58,6 +80,7 @@ def test_lee_la_salida_de_claude_code():
     "no es json",
     json.dumps({"is_error": True, "result": "límite de uso"}),
     json.dumps({"is_error": False, "result": "texto suelto"}),
+    "[]",
 ])
 def test_una_salida_sin_respuesta_es_un_error(cruda):
     with pytest.raises(modelo.ErrorModelo):
