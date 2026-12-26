@@ -33,7 +33,7 @@ Un asistente de IA puede contestarlas, con un riesgo: que invente una regla con 
 
 - **Un 100 % en 40 preguntas no es un 100 % en general.** Las repeticiones casi no cambian, así que la muestra real son 40 preguntas y no 120. Con otras, va a haber errores.
 - **Las preguntas las escribió Claude** y yo validé las dudosas. No son consultas reales de jugadores.
-- **El corrector busca datos con expresiones regulares y se equivoca para los dos lados.** Puede rechazar una respuesta buena o aceptar una que tiene el dato esperado y además dice algo falso. Por eso otra sesión de Claude leyó aparte las 360 respuestas: dio por buenas 98 (RAG), 117 (mínima) y 120 (completa).
+- **El corrector busca datos con expresiones regulares y se equivoca para los dos lados.** Puede rechazar una respuesta buena o aceptar una que tiene el dato esperado y además dice algo falso. En 4 de las 8 preguntas sin respuesta no detecta datos agregados. Por eso otra sesión de Claude leyó aparte las 360 respuestas: dio por buenas 98 (RAG), 117 (mínima) y 120 (completa).
 - **Corregí patrones después de ver los resultados.** Con los originales, los aciertos eran 19 (sin IA), 98 (RAG), 115 (mínima) y 117 (completa), y RAG citaba la sección esperada en 78 de 96. Cada cambio está explicado en [la revisión](docs/revision-de-respuestas.md).
 - **El RAG es básico:** BM25 con 6 fragmentos y sin ajustar. Uno mejor achicaría la diferencia.
 - **Es un solo modelo y un solo reglamento.**
@@ -107,7 +107,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-Son 55 y no llaman al modelo. El CI los corre en Python 3.9 y 3.14, y también arma el informe.
+Son 56 y no llaman al modelo. El CI los corre en Python 3.9 y 3.14, y también arma el informe.
 
 ## Cómo funciona
 

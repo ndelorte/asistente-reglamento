@@ -23,7 +23,7 @@ La búsqueda por palabras no se incluyó en la lectura, y este cambio no movió 
 
 Una auditoría probó respuestas inventadas a mano y encontró patrones demasiado flojos. En m13, «suman 1 punto» pasaba porque el 0 esperado aparecía en «6-0». En m23 no se controlaba la hora, en m40 el 0 salía de «3 a 0» y en m08, m09 y m15 alcanzaba con una palabra suelta. Se ajustaron esos seis.
 
-Ninguna de las 360 respuestas de Claude cambió de resultado. La búsqueda sin IA bajó de 19 a 18 aciertos, porque en m40 acertaba de casualidad.
+Ninguna de las 360 respuestas de Claude cambió de resultado. La búsqueda sin IA bajó de 19 a 18 aciertos, porque en m40 acertaba de casualidad. Los patrones nuevos son más rígidos: m08, por ejemplo, exige que la respuesta empiece con «sí».
 
 ## Respuestas con problemas según la lectura
 

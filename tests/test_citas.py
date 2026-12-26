@@ -25,6 +25,7 @@ def test_acepta_frases_que_estan(seccion, frase):
     ("4.b", "El valor de la inscripción será de $50.000", "la frase no está en esa sección"),
     ("4.b", "El valor de la inscripción ... antes del inicio", "la frase no está en esa sección"),
     ("4.b", "50.000 por equipo", "la frase no está en esa sección"),  # recorta "$150.000"
+    ("4.b", "El valor de la inscripción será de $150", "la frase no está en esa sección"),
     ("4.b", "000 por equipo", "la frase no está en esa sección"),
     ("4.b", "de", "la frase es demasiado corta"),
     ("4.b", "", "la frase es demasiado corta"),
